@@ -1,0 +1,40 @@
+{
+  "brief_id": "sample-motion-01",
+  "brief": "motion-pipeline/briefs/sample-brief.json",
+  "brief_sha256": "0b04bead6dc2b0755ed07c71f4358abbdc175fdef2b9457352fe3c7c99bdcc66",
+  "out": "motion-pipeline/samples/sample-motion-01.mp4",
+  "bytes": 155418,
+  "duration_s": 6.0,
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "lines": [
+    {
+      "id": "kicker",
+      "text": "JSON BRIEF IN",
+      "start_s": 0.3,
+      "end_s": 6.0
+    },
+    {
+      "id": "title",
+      "text": "MP4 OUT",
+      "start_s": 1.0,
+      "end_s": 6.0
+    },
+    {
+      "id": "check",
+      "text": "CHECKED AGAINST THE BRIEF",
+      "start_s": 2.4,
+      "end_s": 6.0
+    },
+    {
+      "id": "footer",
+      "text": "cuesheet-assemble / motion-pipeline",
+      "start_s": 3.5,
+      "end_s": 6.0
+    }
+  ],
+  "filter_complex": "[1:v]format=rgba,fade=t=in:st=0:d=0.5:alpha=1,trim=duration=5.7,setpts=PTS+0.3/TB[l0];[0:v][l0]overlay=x=275:y='612+max(0,0.5-(t-0.3))/0.5*40':eof_action=pass[v0];[2:v]format=rgba,fade=t=in:st=0:d=0.5:alpha=1,trim=duration=5.0,setpts=PTS+1.0/TB[l1];[v0][l1]overlay=x=148:y='752+max(0,0.5-(t-1.0))/0.5*40':eof_action=pass[v1];[3:v]format=rgba,fade=t=in:st=0:d=0.5:alpha=1,trim=duration=3.6,setpts=PTS+2.4/TB[l2];[v1][l2]overlay=x=62:y='982+max(0,0.5-(t-2.4))/0.5*40':eof_action=pass[v2];[4:v]format=rgba,fade=t=in:st=0:d=0.5:alpha=1,trim=duration=2.5,setpts=PTS+3.5/TB[l3];[v2][l3]overlay=x=115:y='1692+max(0,0.5-(t-3.5))/0.5*40':eof_action=pass[vout];[5:a]adelay=300:all=1,volume=1.0,atrim=duration=6.0[aout]"
+}

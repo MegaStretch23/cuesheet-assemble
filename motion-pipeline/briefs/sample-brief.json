@@ -1,0 +1,19 @@
+{
+  "schema": "motion-brief/1",
+  "id": "sample-motion-01",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30},
+  "duration_s": 6.0,
+  "background": {"color": "#0E1A2B"},
+  "motion": {"rise_px": 40, "fade_s": 0.5},
+  "audio": {
+    "file": "../../example/assets/vo-01.mp3",
+    "start_s": 0.3,
+    "gain": 1.0
+  },
+  "lines": [
+    {"id": "kicker", "text": "JSON BRIEF IN", "start_s": 0.3, "y": 620, "size": 64, "color": "#7CC4FF"},
+    {"id": "title", "text": "MP4 OUT", "start_s": 1.0, "y": 760, "size": 150, "color": "#FFFFFF"},
+    {"id": "check", "text": "CHECKED AGAINST THE BRIEF", "start_s": 2.4, "y": 990, "size": 56, "color": "#FFD166"},
+    {"id": "footer", "text": "cuesheet-assemble / motion-pipeline", "start_s": 3.5, "y": 1700, "size": 40, "color": "#AAB7C4"}
+  ]
+}

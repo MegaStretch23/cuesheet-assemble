@@ -1,0 +1,18 @@
+Installed 5 packages in 7ms
+PASS duration: brief 6.000s, file 6.000s (tol 0.1s)
+PASS codec: brief h264, file h264
+PASS pixel format: brief yuv420p, file yuv420p
+PASS size: brief 1080x1920, file 1080x1920
+PASS frame rate: brief 30, file 30
+PASS audio track: brief has audio, file has audio
+PASS audio codec: file aac (expected aac)
+PASS background: brief #0E1A2B, file pixel (4,4) at t=0.1s = #0E182A (distance 2, tol 30)
+PASS line kicker on-screen: text 'JSON BRIEF IN' colour #7CC4FF at t=1.05s: 11107 matching px in rows 620-700 (min 80)
+PASS line kicker not early: colour #7CC4FF at t=0.10s (before start_s 0.3): 0 matching px (max 79)
+PASS line title on-screen: text 'MP4 OUT' colour #FFFFFF at t=1.75s: 37791 matching px in rows 760-948 (min 80)
+PASS line title not early: colour #FFFFFF at t=0.80s (before start_s 1.0): 0 matching px (max 79)
+PASS line check on-screen: text 'CHECKED AGAINST THE BRIEF' colour #FFD166 at t=3.15s: 16206 matching px in rows 990-1060 (min 80)
+PASS line check not early: colour #FFD166 at t=2.20s (before start_s 2.4): 0 matching px (max 79)
+PASS line footer on-screen: text 'cuesheet-assemble / motion-pipeline' colour #AAB7C4 at t=4.25s: 9283 matching px in rows 1700-1750 (min 80)
+PASS line footer not early: colour #AAB7C4 at t=3.30s (before start_s 3.5): 0 matching px (max 79)
+RESULT: PASS (16 checks)

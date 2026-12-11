@@ -159,6 +159,14 @@ synthesized silent bed instead, and that bed *must* be duration-bounded, because
 `anullsrc` is infinite and `amix duration=first` would otherwise take its length from
 it and never terminate.
 
+## Motion-design pipeline (sample)
+
+[`motion-pipeline/`](motion-pipeline/README.md) is a separate, sample-stage tool in this
+repo: a JSON brief goes in, a headless renderer writes one MP4, and a checker reads the
+MP4 back and compares it with the brief. The sample brief renders
+[`samples/sample-motion-01.mp4`](motion-pipeline/samples/sample-motion-01.mp4)
+(1080x1920, 30 fps, 6.0 s). The cue-sheet assembler above is unchanged by it.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
