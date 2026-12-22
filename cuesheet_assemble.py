@@ -174,6 +174,28 @@ def ffprobe_duration(path: Path) -> float:
     return float(json.loads(out.stdout)["format"]["duration"])
 
 
+def narration_duration(path: Path) -> float:
+    """Length of a narration file as it is HEARD: decoded samples / sample rate.
+
+    The container duration of an MP3 is not stable across ffprobe versions: some report
+    the frame count (encoder delay and padding included, about 30 ms long for a 44.1 kHz
+    file), others the trimmed length. The decoder drops that padding in every version,
+    so the decoded sample count is the same everywhere, and it is what the mix plays.
+    The plan fingerprint depends on these numbers, so they must not move with the machine.
+    """
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a:0",
+         "-show_entries", "stream=sample_rate:frame=nb_samples", "-of", "json", str(path)],
+        capture_output=True, text=True, check=True,
+    )
+    doc = json.loads(out.stdout)
+    samples = sum(int(f["nb_samples"]) for f in doc.get("frames", []) if f.get("nb_samples"))
+    rate = int((doc.get("streams") or [{}])[0].get("sample_rate") or 0)
+    if samples <= 0 or rate <= 0:  # no decodable audio: fall back to what the container says
+        return ffprobe_duration(path)
+    return samples / rate
+
+
 def search_dirs(sheet: Path, extra: list[Path]) -> list[Path]:
     """ORDERED search path. First hit wins, and the order never changes between runs,
     so a sheet that resolves today resolves to exactly the same files tomorrow.
@@ -205,7 +227,7 @@ def resolve_assets(rows: list[dict], sheet: Path, extra: list[Path]) -> None:
             if p is None:
                 raise SheetError(f"line {r['lineno']}: VO id {vid!r} matches no mp3 in "
                                  f"{shown}  (row: {r['raw']})")
-            r["path"], r["dur"], r["kind"] = p, ffprobe_duration(p), "vo"
+            r["path"], r["dur"], r["kind"] = p, narration_duration(p), "vo"
             continue
         if r["kind"] not in _ASSET_KINDS:
             continue
@@ -215,7 +237,12 @@ def resolve_assets(rows: list[dict], sheet: Path, extra: list[Path]) -> None:
                              f"{shown}  (row: {r['raw']})")
         r["path"] = p
         # stills are single PNG frames: no duration of their own, the narration decides it
-        r["dur"] = 0.0 if r["value"].endswith(".png") else ffprobe_duration(p)
+        if r["value"].endswith(".png"):
+            r["dur"] = 0.0
+        elif r["kind"] == "vo":
+            r["dur"] = narration_duration(p)
+        else:
+            r["dur"] = ffprobe_duration(p)
 
 
 # --- timeline --------------------------------------------------------------
@@ -436,8 +463,21 @@ def render_segment(seg: dict, tmp: Path, font: str) -> Path:
     return out
 
 
+def has_drawtext() -> bool:
+    """True when the ffmpeg on PATH has the drawtext filter (it needs libfreetype)."""
+    out = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True)
+    return re.search(r"\bdrawtext\b", out.stdout) is not None
+
+
 def render(segs: list[dict], vos: list[dict], out_path: Path, tmp: Path,
            font_path: Path) -> None:
+    texted = sum(1 for s in segs if s["text"])
+    if texted and not has_drawtext():
+        # Say it before any encode starts, instead of a traceback from the first text segment.
+        raise SheetError(
+            f"the ffmpeg on PATH ({shutil.which('ffmpeg')}) has no drawtext filter, and "
+            f"{texted} of {len(segs)} segments draw text. Some static builds leave it out. "
+            "Put an ffmpeg that lists drawtext in `ffmpeg -filters` first on PATH.")
     shutil.copy(font_path, tmp / "font.ttf")
     font = "font.ttf"
 
@@ -708,8 +748,12 @@ def demo(update_md5: bool) -> int:
 
     out = here / "example" / "demo-out.mp4"
     print(f"\n== render -> {out} ==")
-    with tempfile.TemporaryDirectory(prefix="cuesheet-") as td:
-        render(segs, vos, out, Path(td), pick_font(None))
+    try:
+        with tempfile.TemporaryDirectory(prefix="cuesheet-") as td:
+            render(segs, vos, out, Path(td), pick_font(None))
+    except SheetError as e:
+        print(f"FAIL  cannot render on this machine: {e}")
+        return 1
     total = sum(s["frames"] for s in segs) / FPS
     actual = ffprobe_duration(out)
     print(f"\nDONE  {out.name}  {actual:.2f}s (plan {total:.2f}s)  "
@@ -814,8 +858,12 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     print(f"\nrendering {len(segs)} segments -> {args.out}")
-    with tempfile.TemporaryDirectory(prefix="cuesheet-") as td:
-        render(segs, vos, args.out, Path(td), font)
+    try:
+        with tempfile.TemporaryDirectory(prefix="cuesheet-") as td:
+            render(segs, vos, args.out, Path(td), font)
+    except SheetError as e:
+        print(f"ERROR: {e}")
+        return 1
     actual = ffprobe_duration(args.out)
     print(f"\nDONE  {args.out}  {actual:.2f}s  "
           f"{args.out.stat().st_size / 1e6:.1f} MB  in {time.time() - t0:.0f}s wall")

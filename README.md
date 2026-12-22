@@ -27,6 +27,8 @@ uv run cuesheet_assemble.py my-sheet.md -o out.mp4 --assets ./footage --assets .
 
 Requires Python 3.11+ (run it with [uv](https://docs.astral.sh/uv/), which reads the
 PEP 723 header — there are no dependencies to install) and `ffmpeg`/`ffprobe` on PATH.
+The ffmpeg build must include the `drawtext` filter (`ffmpeg -filters` lists it). Some
+static builds leave it out; a sheet that draws text then stops before rendering and says so.
 
 ## The sheet
 
@@ -93,6 +95,14 @@ timeline: every segment's kind, start frame, frame count, asset basename and ove
 text, plus every narration cue's start, duration and file. It is deliberately
 location-independent (basenames only) and float-rounded, so the same sheet and assets
 hash identically from any checkout on any machine.
+
+Narration length is part of that hash, so it is measured as decoded samples divided by
+the sample rate, not read from the file header. The header length of an MP3 differs
+between ffprobe versions (some include about 30 ms of encoder padding, some do not),
+which made `--demo` fail its own fingerprint on ffmpeg 6.1.1 and 7.0.2. Checked on
+2026-12-22: the bundled example hashes to the recorded value on ffmpeg 6.1.1 and 7.0.2,
+and `--demo` passes end to end on 6.1.1 (Ubuntu). If your sheets were fingerprinted with
+an ffprobe that reported the padded length, their hash changes once with this version.
 
 ```
 uv run cuesheet_assemble.py old-sheet.md --plan-md5 --assets ./footage
