@@ -10,7 +10,8 @@
 Template: a solid background (brief.background.color) and up to 12 text lines.
 Each line is rasterised once with Pillow (no drawtext: this ffmpeg build lacks
 it), then overlaid with ffmpeg: it fades in over motion.fade_s while rising
-motion.rise_px, stays until its end_s, and is dropped after it. An optional
+motion.rise_px, stays until its end_s, and is dropped after it (a line that
+starts at 0 is shown at once, so the first frame is never blank). An optional
 narration file is delayed to its start_s and scaled by gain.
 
 Writes the MP4 and a sidecar <out>.render.json (brief sha256, filter graph,
@@ -70,11 +71,13 @@ def build_filter(brief: dict, pngs: list[tuple[Path, int, int, int]]) -> str:
         line = brief["lines"][i]
         start, end = line["start_s"], line["end_s"]
         k = i + 1
+        # A line that starts at 0 is there on the first frame (no fade): that frame is what a player shows as the cover.
+        fade_in = f"fade=t=in:st=0:d={fade}:alpha=1," if start else ""
         parts.append(
-            f"[{k}:v]format=rgba,fade=t=in:st=0:d={fade}:alpha=1,"
+            f"[{k}:v]format=rgba,{fade_in}"
             f"trim=duration={round(end - start, 4)},setpts=PTS+{start}/TB[l{i}]"
         )
-        y_expr = f"{y_top}+max(0,{fade}-(t-{start}))/{fade}*{rise}"
+        y_expr = f"{y_top}+max(0,{fade}-(t-{start}))/{fade}*{rise}" if start else str(y_top)
         out = "[vout]" if i == len(pngs) - 1 else f"[v{i}]"
         parts.append(f"{prev}[l{i}]overlay=x={x}:y='{y_expr}':eof_action=pass{out}")
         prev = out

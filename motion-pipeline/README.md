@@ -38,6 +38,7 @@ and 2 if ffmpeg fails. `check.py` exits 0 when every check passes and 1 when any
 - A solid background colour fills the canvas.
 - Up to 12 text lines, each with its own start, optional end, top `y`, size and colour.
   Each line fades in over `motion.fade_s` while rising `motion.rise_px`, then stays until its end.
+  A line with `start_s` 0 is shown at once, so the first frame (the cover a player shows) is not blank.
 - An optional narration file, delayed to `audio.start_s` and scaled by `audio.gain`.
 
 Text is rasterised with Pillow and composited with ffmpeg. The build of ffmpeg on this

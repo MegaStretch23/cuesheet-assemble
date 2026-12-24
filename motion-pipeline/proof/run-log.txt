@@ -48,3 +48,6 @@ FAILED brief: m43474-invalid-brief.json is not a valid motion brief:
   - canvas/fps: 29 is not one of [24, 25, 30, 60]
   - lines: [] should be non-empty
 exit=1
+
+## 2026-12-24 re-render: a line that starts at 0 is on the first frame
+RENDERED sample-motion-01 bytes=150772 duration_s=6.0; check.py: RESULT: PASS (15 checks); wrong brief still fails
